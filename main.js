@@ -17,8 +17,7 @@ const resolveIndexByBookId = async (req, res, next)=>{
     const books = await readB()
     const bookIndex = books.findIndex(b=> b.id === id)
     if (bookIndex === -1){
-        res.status(404)
-        res.send({
+        return res.status(404).send({
             message: `#${id} book not found⚠️`
         })
     }
@@ -36,6 +35,10 @@ app.get("/books", async (req, res)=>{
     res.json(books)
 })
 
+app.get("/books/:id", resolveIndexByBookId, (req, res)=>{
+    res.send(req.book)
+})
+
 app.post("/books", async (req, res)=>{
     const books = await readB()
 
@@ -46,7 +49,7 @@ app.post("/books", async (req, res)=>{
 })
 
 app.put("/books/:id", resolveIndexByBookId, async (req, res)=>{
-    req.books.splice(req.bookIndex, 1, {...req.book, ...req.data})
+    req.books[req.bookIndex] = { ...req.book, ...req.data }
     await saveB(req.books)
     res.send(req.books)
 })
